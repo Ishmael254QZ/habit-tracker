@@ -1,0 +1,67 @@
+name: Daily Log Commit
+
+on:
+  schedule:
+    # 06:00 UTC = 09:00 Nairobi (Africa/Nairobi, UTC+3)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # allows manual "Run workflow" button for testing
+
+permissions:
+  contents: write
+
+jobs:
+  daily-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Append daily log
+        run: |
+          mkdir -p daily-log
+          DATE_UTC=$(date -u +%Y-%m-%d)
+          TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M UTC")
+          FILE="daily-log/${DATE_UTC}.md"
+
+          if [ ! -f "$FILE" ]; then
+            echo "# Daily Log — ${DATE_UTC}" >> "$FILE"
+            echo "" >> "$FILE"
+            echo "Timestamp: ${TIMESTAMP}" >> "$FILE"
+            echo "" >> "$FILE"
+            echo "## Focus" >> "$FILE"
+            echo "- " >> "$FILE"
+            echo "" >> "$FILE"
+            echo "## Progress" >> "$FILE"
+            echo "- " >> "$FILE"
+            echo "" >> "$FILE"
+            echo "## Next" >> "$FILE"
+            echo "- " >> "$FILE"
+            echo "" >> "$FILE"
+          else
+            echo "" >> "$FILE"
+            echo "_Auto-ping: ${TIMESTAMP} — keeping streak alive._" >> "$FILE"
+          fi
+
+          # Keep a rolling index up to date (this guarantees a change every day)
+          echo "# Daily Log Index" > DAILY_LOG.md
+          echo "" >> DAILY_LOG.md
+          echo "Last updated: ${TIMESTAMP}" >> DAILY_LOG.md
+          echo "" >> DAILY_LOG.md
+          echo "## Entries" >> DAILY_LOG.md
+          ls -1 daily-log/*.md | sort -r | while read f; do
+            name=$(basename "$f" .md)
+            echo "- [$name]($f)" >> DAILY_LOG.md
+          done
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add daily-log/ DAILY_LOG.md
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            DATE_UTC=$(date -u +%Y-%m-%d)
+            git commit -m "chore: daily log ${DATE_UTC} [skip ci]"
+            git push
+          fi
