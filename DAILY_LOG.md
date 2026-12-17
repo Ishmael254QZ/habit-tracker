@@ -1,8 +1,9 @@
 # Daily Log Index
 
-Last updated: 2026-12-16 16:25 UTC
+Last updated: 2026-12-17 11:59 UTC
 
 ## Entries
+- [2026-12-17](daily-log/2026-12-17.md)
 - [2026-12-16](daily-log/2026-12-16.md)
 - [2026-12-14](daily-log/2026-12-14.md)
 - [2026-12-13](daily-log/2026-12-13.md)
